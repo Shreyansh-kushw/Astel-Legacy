@@ -236,5 +236,4 @@ next-env.d.ts
 .env*.local
 .env
 .env.*
-!.env.example
-!frontend/.env.example
+whiteboard.md

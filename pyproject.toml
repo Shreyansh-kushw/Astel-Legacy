@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Shreyansh Kushwaha", email = "shreyansh.kushw@gmail.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
     "langchain-google-genai>=4.5.3",
 ]
