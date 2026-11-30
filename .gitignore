@@ -237,3 +237,5 @@ next-env.d.ts
 .env
 .env.*
 whiteboard.md
+
+add_numbers.py

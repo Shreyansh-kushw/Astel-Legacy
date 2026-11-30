@@ -3,12 +3,20 @@ import shutil
 import asyncio
 import os
 
+from pathlib import Path
+
+from astel.providers.stream_decoder import read_stream
+
 class AstelOrchestrator:
 
     def __init__(self, prompt: str, agent: str, cwd: str):
 
         self.prompt = prompt.lower()
         self.agent = agent.lower()
+
+        if not Path(cwd).is_dir():
+            raise RuntimeError("No such directory:", cwd)
+
         self.cwd = cwd
     
     async def antigravity_orchestration(self, *args):
@@ -27,19 +35,25 @@ class AstelOrchestrator:
                 stderr=asyncio.subprocess.PIPE,
             )
 
-            # Continuosly consuming stderr and stdout to prevent deadlocking
-            stdout_bytes, stderr_bytes = await process.communicate()
+            stdout_lines, stderr_lines = [], []
 
-            # Decoding the stdout and stderr
-            stdout = stdout_bytes.decode("utf-8", errors="replace")
-            stderr = stderr_bytes.decode("utf-8", errors="replace")
+            await asyncio.gather(
+                read_stream(process.stdout, "OUT", stdout_lines),
+                read_stream(process.stderr, "ERR", stderr_lines)
+            )
 
-            return process.returncode, stdout, stderr
+            await process.wait()
+
+            return process.returncode, "\n".join(stdout_lines), "\n".join(stderr_lines)
     
     async def run_agent(self,):
         """To be the main entry point for the execution of the agent, with the provided prompt."""
 
         orchestration = getattr(self, f"{self.agent}_orchestration")
+
+        if not orchestration:
+            raise ValueError("Invalid agent requested.")
+        
         args = ("-p", self.prompt, "--mode", "auto")
         output = await orchestration(*args)
         return output
@@ -57,8 +71,4 @@ if __name__ == "__main__":
     orchestrator = AstelOrchestrator(args.p, args.agent, args.dir)
 
     exit_code, output, error = asyncio.run(orchestrator.run_agent())
-
-    print("Exit code:", exit_code)
-    print("Output:\n", output)
-    print("Errors:\n", error)
-    
+    print("EXIT CODE:", exit_code)
