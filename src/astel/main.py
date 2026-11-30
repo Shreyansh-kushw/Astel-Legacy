@@ -30,6 +30,8 @@ class AstelOrchestrator:
             process = await asyncio.create_subprocess_exec(
                 agy,
                 *args,
+                "--output-format",
+                "stream-json",
                 cwd=self.cwd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
@@ -54,7 +56,7 @@ class AstelOrchestrator:
         if not orchestration:
             raise ValueError("Invalid agent requested.")
         
-        args = ("-p", self.prompt, "--mode", "auto")
+        args = ("-p", self.prompt)
         output = await orchestration(*args)
         return output
 
