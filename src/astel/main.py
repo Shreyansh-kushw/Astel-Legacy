@@ -49,12 +49,12 @@ class AstelOrchestrator:
             return process.returncode, "\n".join(stdout_lines), "\n".join(stderr_lines)
     
     async def run_agent(self,):
-        """To be the main entry point for the execution of the agent, with the provided prompt."""
+        """The main entry point for the execution of the agent, with the provided prompt."""
 
         orchestration = getattr(self, f"{self.agent}_orchestration")
 
         if not orchestration:
-            raise ValueError("Invalid agent requested.")
+            raise ValueError("Invalid agent specified.")
         
         args = ("-p", self.prompt)
         output = await orchestration(*args)
