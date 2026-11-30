@@ -28,10 +28,10 @@ def handle_event(event: dict, output: list):
                 usage = step_update.get("usage", {})
 
                 if usage:
-                    print(f"""[TOKENS]\nTotal Tokens: {usage.get("total_tokens")}\n""", flush=True)
+                    print(f"""\n[TOKENS] Total Tokens: {usage.get("total_tokens")}\n""", flush=True)
             
         elif step_type == "tool":
-            tool_info = step_update.get("tool_name", {})
+            tool_info = step_update.get("tool_info", {})
             state = step_update.get("state")
 
             if tool_info:
@@ -58,7 +58,7 @@ async def read_stream(stream, prefix: str, output: list):
     decoder = json.JSONDecoder()
     buffer = ""
 
-    while line := stream.readline():
+    while line := await stream.readline():
 
         decoded = line.decode("utf-8", errors="replace").rstrip()
 
